@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WealthFinder Global Sanctuary</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #121c30;
+      --surface-2: #182540;
+      --text: #eef4ff;
+      --muted: #9fb0cc;
+      --accent: #10b981;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: rgba(11, 18, 32, 0.94);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    a { color: #6ee7b7; text-decoration: none; font-size: 0.92rem; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    button.primary { background: var(--accent); color: #052e16; border-color: transparent; font-weight: 700; }
+    main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 56px; }
+    section { margin-top: 32px; }
+    h1, h2, h3 { margin: 0 0 10px; }
+    .card, .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .photo-box {
+      width: 100%;
+      height: 190px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface-2);
+      margin-bottom: 10px;
+    }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pay-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      margin-top: 6px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.72);
+    }
+    .modal-backdrop.open { display: flex; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 3L27 8v8c0 7.5-4.7 12.4-11 13-6.3-.6-11-5.5-11-13V8l11-5z" fill="#10b981" fill-opacity="0.2" stroke="#10b981" stroke-width="2"/>
+        <path d="M16 22c-3.5-2.4-5.5-4.5-5.5-6.9A2.6 2.6 0 0 1 16 13.7a2.6 2.6 0 0 1 5.5 1.4c0 2.4-2 4.5-5.5 6.9z" fill="#10b981"/>
+      </svg>
+      <span>WealthFinder Global Sanctuary</span>
+    </div>
+    <nav class="nav-actions">
+      <a href="#blessing">Blessing</a>
+      <a href="#medical">Medical &amp; Homeless</a>
+      <a href="#military">Military Aid</a>
+      <a href="#children">Children Aid</a>
+      <a href="#animals">Animals</a>
+      <a href="#donate">Donate</a>
+      <button type="button" id="teamModeBtnHeader" class="primary">Team Mode</button>
+    </nav>
+  </header>
+
+  <main id="donorView">
+    <section id="blessing" class="card">
+      <h1>Donor Blessing &amp; Direct Relief</h1>
+      <p class="muted">Thank you for standing with families in crisis, wounded officers, vulnerable children, and rescue animals. Contact: <strong>Wwealthfinderglobal@gmail.com</strong>.</p>
+    </section>
+
+    <section id="medical">
+      <h2>Medical Bills &amp; Homeless Aid</h2>
+      <div class="grid" id="medicalGrid"></div>
+    </section>
+
+    <section id="military">
+      <h2>Wounded Military Officers &amp; War Relief</h2>
+      <div class="grid" id="militaryGrid"></div>
+    </section>
+
+    <section id="children">
+      <h2>Helping Children in Need</h2>
+      <div class="grid" id="childrenGrid"></div>
+    </section>
+
+    <section id="animals">
+      <h2>Animals to Adopt, Buy or Sponsor</h2>
+      <div class="tabs" id="animalFilters">
+        <button type="button" data-filter="all" class="primary">All</button>
+        <button type="button" data-filter="dogs">Dogs</button>
+        <button type="button" data-filter="cats">Cats</button>
+        <button type="button" data-filter="rabbits">Rabbits</button>
+      </div>
+      <div class="grid" id="animalsGrid"></div>
+    </section>
+
+    <section id="donate" class="panel">
+      <h2>Quick Donate &amp; Gift Cards</h2>
+      <div class="pay-row">
+        <span><strong>Email:</strong> Wwealthfinderglobal@gmail.com</span>
+        <button type="button" onclick="copyText('Wwealthfinderglobal@gmail.com')">Copy</button>
+      </div>
+      <div class="pay-row">
+        <span><strong>Bitcoin (BTC):</strong> bc1qcumymgpnwm0f9n6932z6rc5e0p0t4wns5m0unx</span>
+        <button type="button" onclick="copyText('bc1qcumymgpnwm0f9n6932z6rc5e0p0t4wns5m0unx')">Copy</button>
+      </div>
+      <div class="pay-row">
+        <span><strong>Ethereum (ETH):</strong> 0xc109f48d281f335967488bCAbb333d44fd49a6Cc</span>
+        <button type="button" onclick="copyText('0xc109f48d281f335967488bCAbb333d44fd49a6Cc')">Copy</button>
+      </div>
+      <div class="pay-row">
+        <span><strong>USDT (TRC20):</strong> TEkW5pjtM4hrbwCZWAGSWkDacUxnyFpi7V</span>
+        <button type="button" onclick="copyText('TEkW5pjtM4hrbwCZWAGSWkDacUxnyFpi7V')">Copy</button>
+      </div>
+      <form id="giftCardForm" style="margin-top:14px;">
+        <div class="grid">
+          <label>Gift Card Type
+            <select id="gcType">
+              <option>Razer Gold</option>
+              <option>Steam</option>
+              <option>General Gift Card</option>
+            </select>
+          </label>
+          <label>Code / Reference
+            <input id="gcCode" required placeholder="Enter card code or note" />
+          </label>
+        </div>
+        <button type="submit" class="primary" style="margin-top:12px;">Notify via Email</button>
+      </form>
+    </section>
+  </main>
+
+  <section id="teamDashboard" class="hidden" style="max-width:1120px;margin:0 auto;padding:24px 16px 56px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <h2>Private Team Dashboard</h2>
+      <button type="button" onclick="exitTeamMode()">Exit Team Mode</button>
+    </div>
+    <div class="tabs">
+      <button type="button" onclick="switchTeamTab('post')">Post Listing</button>
+      <button type="button" onclick="switchTeamTab('photos')">Photo Manager</button>
+      <button type="button" onclick="switchTeamTab('logs')">Donations Log</button>
+      <button type="button" onclick="switchTeamTab('security')">PIN &amp; Security</button>
+    </div>
+    <div id="tab-post" class="panel">
+      <h3>Upload Photo (Gallery/Files vs Camera)</h3>
+      <div class="grid">
+        <label>Choose from Gallery / Files
+          <input type="file" id="galleryInput" accept="image/*" />
+        </label>
+        <label>Take Photo (Camera)
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" />
+        </label>
+      </div>
+      <p id="uploadStatus" class="muted" style="margin-top:10px;">No file selected yet.</p>
+    </div>
+    <div id="tab-photos" class="panel hidden">
+      <h3>Configured Photo Slots</h3>
+      <p class="muted">123453.jpg, 123447.jpg, 123446.jpg, 123445.jpg, 123647.jpg, 123698.jpg, 123648.jpg, 123675.jpg, 123692.jpg, 123695.jpg, 123694.jpg, 123693.jpg, 123699.jpg, 123692_2.jpg, 123691.jpg, 123688.jpg, 123687.jpg, 123676.jpg, 123700.jpg</p>
+    </div>
+    <div id="tab-logs" class="panel hidden">
+      <h3>Local Gift Card Notifications</h3>
+      <ul id="gcLogList"></ul>
+    </div>
+    <div id="tab-security" class="panel hidden">
+      <h3>Change Team PIN</h3>
+      <p class="muted">Static client-side PINs are not server-enforced; use backend auth (e.g., Supabase or Firebase Auth) in production.</p>
+      <input type="password" id="newPinInput" placeholder="New PIN" />
+      <button type="button" class="primary" style="margin-top:10px;" onclick="updatePin()">Save New PIN Hash</button>
+    </div>
+  </section>
+
+  <div id="teamLoginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <div class="card" style="width:100%;max-width:360px;">
+      <h3 id="pinTitle">Team Mode PIN</h3>
+      <p class="muted">Enter your team PIN to open the dashboard.</p>
+      <input type="password" id="teamPinInput" autocomplete="current-password" placeholder="Enter PIN" />
+      <p id="pinError" class="muted" style="color:#fca5a5;"></p>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="button" class="primary" onclick="verifyTeamPin()">Unlock</button>
+        <button type="button" onclick="closeTeamLogin()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <button type="button" id="teamModeBtnFooter">Team Mode</button>
+    <p class="muted">WealthFinder Global Sanctuary · Wwealthfinderglobal@gmail.com</p>
+  </footer>
+
+  <script>
+    const PIN_STORAGE_KEY = 'wf_team_pin_hash';
+    const DEFAULT_PIN = '2003';
+
+    const CARDS = {
+      medical: [
+        { title: 'Emergency Ward Support', img: '123453.jpg' },
+        { title: 'Camp Family Nutrition', img:
