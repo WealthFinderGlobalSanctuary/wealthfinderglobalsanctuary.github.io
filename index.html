@@ -160,6 +160,7 @@
         <button type="button" data-filter="dogs">Dogs</button>
         <button type="button" data-filter="cats">Cats</button>
         <button type="button" data-filter="rabbits">Rabbits</button>
+        <button type="button" data-filter="birds">Birds &amp; Others</button>
       </div>
       <div class="grid" id="animalsGrid"></div>
     </section>
@@ -225,7 +226,7 @@
     </div>
     <div id="tab-photos" class="panel hidden">
       <h3>Configured Photo Slots</h3>
-      <p class="muted">123453.jpg, 123447.jpg, 123446.jpg, 123445.jpg, 123647.jpg, 123698.jpg, 123648.jpg, 123675.jpg, 123692.jpg, 123695.jpg, 123694.jpg, 123693.jpg, 123699.jpg, 123692_2.jpg, 123691.jpg, 123688.jpg, 123687.jpg, 123676.jpg, 123700.jpg</p>
+      <p class="muted">patient.jpg, food_drive.jpg, elderly_nursing_home.jpg, volunteers.jpg, soldiers.jpg, child_care.jpg, children_gifts.jpg, yorkie_puppy.jpg, wet_puppy.jpg, tabby_kitten.jpg, white_rabbit.jpg, black_rabbit_kits.jpg, rabbit_newborns.jpg, birds.jpg, parrots.jpg, donkey.jpg, donkeys.jpg</p>
     </div>
     <div id="tab-logs" class="panel hidden">
       <h3>Local Gift Card Notifications</h3>
@@ -260,8 +261,160 @@
   <script>
     const PIN_STORAGE_KEY = 'wf_team_pin_hash';
     const DEFAULT_PIN = '2003';
+    const LOG_STORAGE_KEY = 'wf_gc_logs';
 
     const CARDS = {
       medical: [
-        { title: 'Emergency Ward Support', img: '123453.jpg' },
-        { title: 'Camp Family Nutrition', img:
+        { title: 'Emergency Ward Support', img: 'patient.jpg' },
+        { title: 'Community Food Drive', img: 'food_drive.jpg' },
+        { title: 'Elderly Nursing Home Care', img: 'elderly_nursing_home.jpg' },
+        { title: 'Sanctuary Relief Volunteers', img: 'volunteers.jpg' }
+      ],
+      military: [
+        { title: 'Wounded Military Aid', img: 'soldiers.jpg' }
+      ],
+      children: [
+        { title: 'Child Care & Medical Relief', img: 'child_care.jpg' },
+        { title: 'Gifts & Supplies for Children', img: 'children_gifts.jpg' }
+      ],
+      animals: [
+        { title: 'Yorkie Puppy', category: 'dogs', img: 'yorkie_puppy.jpg' },
+        { title: 'Rescued Puppy', category: 'dogs', img: 'wet_puppy.jpg' },
+        { title: 'Tabby Kitten', category: 'cats', img: 'tabby_kitten.jpg' },
+        { title: 'White Rabbit', category: 'rabbits', img: 'white_rabbit.jpg' },
+        { title: 'Black Rabbit Kits', category: 'rabbits', img: 'black_rabbit_kits.jpg' },
+        { title: 'Newborn Rabbits', category: 'rabbits', img: 'rabbit_newborns.jpg' },
+        { title: 'Sanctuary Birds', category: 'birds', img: 'birds.jpg' },
+        { title: 'Rescued Parrots', category: 'birds', img: 'parrots.jpg' },
+        { title: 'Sanctuary Donkey', category: 'birds', img: 'donkey.jpg' },
+        { title: 'Rescued Donkeys', category: 'birds', img: 'donkeys.jpg' }
+      ]
+    };
+
+    function createCardHTML(item) {
+      return `
+        <article class="card">
+          <div class="photo-box">
+            <img src="${item.img}" alt="${item.title}" loading="lazy" />
+          </div>
+          <h3>${item.title}</h3>
+          <a href="#donate">Support this cause →</a>
+        </article>
+      `;
+    }
+
+    function renderAllGrids(animalFilter = 'all') {
+      document.getElementById('medicalGrid').innerHTML = CARDS.medical.map(createCardHTML).join('');
+      document.getElementById('militaryGrid').innerHTML = CARDS.military.map(createCardHTML).join('');
+      document.getElementById('childrenGrid').innerHTML = CARDS.children.map(createCardHTML).join('');
+
+      const filteredAnimals = animalFilter === 'all'
+        ? CARDS.animals
+        : CARDS.animals.filter(a => a.category === animalFilter);
+      document.getElementById('animalsGrid').innerHTML = filteredAnimals.map(createCardHTML).join('');
+    }
+
+    document.querySelectorAll('#animalFilters button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#animalFilters button').forEach(b => b.classList.remove('primary'));
+        btn.classList.add('primary');
+        renderAllGrids(btn.dataset.filter);
+      });
+    });
+
+    function copyText(text) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => alert('Copied: ' + text));
+      } else {
+        prompt('Copy this text:', text);
+      }
+    }
+
+    document.getElementById('giftCardForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const type = document.getElementById('gcType').value;
+      const code = document.getElementById('gcCode').value.trim();
+      const logs = JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || '[]');
+      logs.unshift({ type, code, time: new Date().toLocaleString() });
+      localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(logs));
+      renderLogs();
+      const subject = encodeURIComponent(`Donation Notification: ${type}`);
+      const body = encodeURIComponent(`Gift Card Type: ${type}\nCode / Reference: ${code}`);
+      window.location.href = `mailto:Wwealthfinderglobal@gmail.com?subject=${subject}&body=${body}`;
+    });
+
+    function renderLogs() {
+      const list = document.getElementById('gcLogList');
+      const logs = JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || '[]');
+      list.innerHTML = logs.length
+        ? logs.map(l => `<li><strong>${l.type}</strong>: ${l.code} <span class="muted">(${l.time})</span></li>`).join('')
+        : '<li class="muted">No gift card notifications yet.</li>';
+    }
+
+    async function hashPin(pin) {
+      const enc = new TextEncoder().encode(pin);
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function openTeamLogin() {
+      document.getElementById('pinError').textContent = '';
+      document.getElementById('teamPinInput').value = '';
+      document.getElementById('teamLoginModal').classList.add('open');
+    }
+
+    function closeTeamLogin() {
+      document.getElementById('teamLoginModal').classList.remove('open');
+    }
+
+    async function verifyTeamPin() {
+      const entered = document.getElementById('teamPinInput').value.trim();
+      const savedHash = localStorage.getItem(PIN_STORAGE_KEY);
+      const enteredHash = await hashPin(entered);
+      const defaultHash = await hashPin(DEFAULT_PIN);
+
+      if (enteredHash === (savedHash || defaultHash)) {
+        closeTeamLogin();
+        document.getElementById('donorView').classList.add('hidden');
+        document.getElementById('teamDashboard').classList.remove('hidden');
+        renderLogs();
+      } else {
+        document.getElementById('pinError').textContent = 'Incorrect PIN.';
+      }
+    }
+
+    function exitTeamMode() {
+      document.getElementById('teamDashboard').classList.add('hidden');
+      document.getElementById('donorView').classList.remove('hidden');
+    }
+
+    function switchTeamTab(tab) {
+      ['post', 'photos', 'logs', 'security'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+    }
+
+    async function updatePin() {
+      const newPin = document.getElementById('newPinInput').value.trim();
+      if (!newPin) return alert('Please enter a new PIN.');
+      localStorage.setItem(PIN_STORAGE_KEY, await hashPin(newPin));
+      document.getElementById('newPinInput').value = '';
+      alert('PIN updated for this browser.');
+    }
+
+    ['galleryInput', 'cameraInput'].forEach(id => {
+      document.getElementById(id).addEventListener('change', e => {
+        const file = e.target.files[0];
+        document.getElementById('uploadStatus').textContent = file
+          ? `Selected: ${file.name} (${Math.round(file.size / 1024)} KB)`
+          : 'No file selected yet.';
+      });
+    });
+
+    document.getElementById('teamModeBtnHeader').addEventListener('click', openTeamLogin);
+    document.getElementById('teamModeBtnFooter').addEventListener('click', openTeamLogin);
+
+    renderAllGrids();
+  </script>
+</body>
+</html>
