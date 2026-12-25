@@ -7,20 +7,22 @@
   <style>
     :root {
       --bg: #0b1220;
-      --surface: #121c30;
-      --surface-2: #182540;
+      --panel: #111b2e;
+      --card: #162238;
       --text: #eef4ff;
-      --muted: #9fb0cc;
+      --muted: #b8c7e0;
       --accent: #10b981;
+      --accent-dark: #059669;
       --border: rgba(255, 255, 255, 0.12);
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
     }
     header {
       position: sticky;
@@ -28,267 +30,229 @@
       z-index: 20;
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 6px 10px;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 18px;
-      background: rgba(11, 18, 32, 0.94);
+      padding: 10px 14px;
+      background: rgba(11, 18, 32, 0.96);
       border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
-    .nav-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    a { color: #6ee7b7; text-decoration: none; font-size: 0.92rem; }
-    button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.9rem;
+    .brand { font-weight: 700; font-size: 0.95rem; }
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      overflow-x: auto;
+      white-space: nowrap;
+      width: 100%;
+      padding-bottom: 2px;
     }
-    button.primary { background: var(--accent); color: #052e16; border-color: transparent; font-weight: 700; }
-    main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 56px; }
-    section { margin-top: 34px; }
-    h1, h2, h3 { margin: 0 0 8px; }
-    .section-desc { color: var(--muted); font-size: 0.93rem; margin: 0 0 14px; }
-    .card, .panel {
-      background: var(--surface);
+    .nav-actions a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+    }
+    .nav-actions a:hover { color: #fff; }
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #04130d;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 0;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn:hover { background: var(--accent-dark); color: #fff; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 64px; }
+    .prayer-box {
+      background: linear-gradient(135deg, #13243f, #0d2b2b);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
+      padding: 20px;
+      margin-bottom: 24px;
     }
-    .prayer-box {
-      margin-top: 12px;
-      padding: 16px;
-      border-left: 4px solid var(--accent);
-      background: var(--surface-2);
-      border-radius: 8px;
-      font-style: italic;
-      color: #e2e8f0;
-    }
+    .prayer-box h1 { margin: 0 0 8px; font-size: 1.55rem; }
+    .muted { color: var(--muted); }
+    section { scroll-margin-top: 96px; margin-top: 30px; }
+    section h2 { margin: 0 0 6px; font-size: 1.25rem; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
     .photo-box {
       width: 100%;
-      height: 200px;
-      border-radius: 10px;
-      overflow: hidden;
-      background: var(--surface-2);
-      margin-bottom: 12px;
-    }
-    .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .card-caption {
-      color: var(--muted);
-      font-size: 0.88rem;
-      margin: 0 0 12px;
-      flex-grow: 1;
-    }
-    .pay-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.9rem;
-    }
-    input, select {
-      width: 100%;
-      padding: 10px;
+      aspect-ratio: 4 / 3;
       border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      margin-top: 6px;
-    }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: none;
+      overflow: hidden;
+      background: #0d1627;
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      background: rgba(0, 0, 0, 0.72);
     }
-    .modal-backdrop.open { display: flex; }
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 20px 16px;
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .missing-file {
+      padding: 12px;
+      font-size: 0.8rem;
+      color: #fca5a5;
       text-align: center;
-      color: var(--muted);
+      word-break: break-all;
     }
-    .hidden { display: none !important; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
+    .card h3 { margin: 0; font-size: 1rem; }
+    .card-caption { margin: 0; color: var(--muted); font-size: 0.88rem; flex: 1; }
+    .card a { color: #6ee7b7; text-decoration: none; font-size: 0.88rem; font-weight: 600; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tab {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .tab.active { background: var(--accent); color: #04130d; font-weight: 700; }
+    .donate-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 32px;
+    }
+    .wallet-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+    .wallet-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.88rem;
+    }
+    code { color: #a7f3d0; word-break: break-all; }
+    .team-panel {
+      display: none;
+      margin-top: 24px;
+      background: #0f1c2e;
+      border: 1px solid #10b981;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .team-panel.open { display: block; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">
-      <span>WealthFinder Global Sanctuary</span>
-    </div>
+    <div class="brand">WealthFinder Global Sanctuary</div>
     <nav class="nav-actions">
-      <a href="#blessing">Welcome Prayer</a>
+      <a href="#prayer">Welcome Prayer</a>
       <a href="#women">Women &amp; IDP Camps</a>
       <a href="#medical">Medical &amp; Homeless</a>
       <a href="#military">Military Aid</a>
       <a href="#children">Children &amp; Schools</a>
       <a href="#animals">Animals</a>
       <a href="#donate">Donate</a>
-      <button type="button" id="teamModeBtnHeader" class="primary">Team Mode</button>
+      <button class="btn" type="button" onclick="toggleTeamMode()">Team Mode</button>
     </nav>
   </header>
 
-  <main id="donorView">
-    <section id="blessing" class="card">
-      <h1>Welcome Prayer &amp; Donor Blessing</h1>
-      <div class="prayer-box">
-        “May peace, strength, and provision fill your home today. For every hand that gives, every prayer lifted, and every life protected, may grace return to you in abundance—bringing healing to the sick, shelter to the displaced, hope to mothers and children, and safety to every creature in our care. Amen.”
-      </div>
-      <p class="muted" style="margin-top:12px;">Every photo below documents our ongoing relief, shelter renovation, medical care, and animal rescue mission. Contact: <strong>Wwealthfinderglobal@gmail.com</strong>.</p>
+  <main class="container">
+    <section id="prayer" class="prayer-box">
+      <h1>Welcome Prayer</h1>
+      <p>
+        May peace, strength, and steady provision rest upon every family, patient, service member, child,
+        and rescued creature supported through WealthFinder Global Sanctuary. May every act of generosity
+        multiply into safety, dignity, and healing. Amen.
+      </p>
+      <p class="muted">
+        Direct contact: <strong>Wwealthfinderglobal@gmail.com</strong>
+      </p>
     </section>
 
     <section id="women">
       <h2>Women, Mothers &amp; IDP Camp Renovation</h2>
-      <p class="section-desc">Emergency shelter, food support, and tent/camp repairs for displaced mothers and families.</p>
-      <div class="grid" id="womenGrid"></div>
+      <p class="muted">Emergency shelter, food support, and tent/camp repairs for displaced mothers and families.</p>
+      <div id="grid-women" class="grid"></div>
     </section>
 
     <section id="medical">
       <h2>Medical Bills, Facility Repair &amp; Homeless Aid</h2>
-      <p class="section-desc">Supporting urgent hospital care, mass-shelter cots, damaged facility cleanup, and unhoused neighbors.</p>
-      <div class="grid" id="medicalGrid"></div>
+      <p class="muted">Supporting urgent hospital care, mass-shelter cots, damaged facility cleanup, and unhoused neighbors.</p>
+      <div id="grid-medical" class="grid"></div>
     </section>
 
     <section id="military">
-      <h2>Wounded Military Officers &amp; War Relief</h2>
-      <p class="section-desc">Providing combat medic care, recovery supplies, food rations, and family outreach in crisis zones.</p>
-      <div class="grid" id="militaryGrid"></div>
+      <h2>Military Aid &amp; Field Recovery</h2>
+      <p class="muted">Medical support, trauma care, and outreach for wounded officers and affected families.</p>
+      <div id="grid-military" class="grid"></div>
     </section>
 
     <section id="children">
-      <h2>Children Aid, Meals &amp; School Rebuilds</h2>
-      <p class="section-desc">Hot meals, medical care, supplies, and safer classrooms for children in need.</p>
-      <div class="grid" id="childrenGrid"></div>
+      <h2>Children, Schools &amp; Meal Support</h2>
+      <p class="muted">Pediatric care, classroom repairs, school rebuilds, and nutrition for children.</p>
+      <div id="grid-children" class="grid"></div>
     </section>
 
     <section id="animals">
-      <h2>Animals to Adopt, Rescue or Sponsor</h2>
-      <div class="tabs" id="animalFilters">
-        <button type="button" data-filter="all" class="primary">All</button>
-        <button type="button" data-filter="dogs">Dogs</button>
-        <button type="button" data-filter="cats">Cats</button>
-        <button type="button" data-filter="rabbits">Rabbits</button>
-        <button type="button" data-filter="birds">Birds &amp; Others</button>
+      <h2>Animal Rescue &amp; Sanctuary</h2>
+      <p class="muted">Veterinary recovery, shelter, and adoption support across our rescued species.</p>
+      <div class="tabs" role="tablist">
+        <button class="tab active" type="button" onclick="filterAnimals('all', this)">All</button>
+        <button class="tab" type="button" onclick="filterAnimals('dogs', this)">Dogs</button>
+        <button class="tab" type="button" onclick="filterAnimals('cats', this)">Cats</button>
+        <button class="tab" type="button" onclick="filterAnimals('rabbits', this)">Rabbits</button>
+        <button class="tab" type="button" onclick="filterAnimals('birds', this)">Birds &amp; Sanctuary</button>
       </div>
-      <div class="grid" id="animalsGrid"></div>
+      <div id="grid-animals" class="grid"></div>
     </section>
 
-    <section id="donate" class="panel">
-      <h2>Quick Donate &amp; Gift Cards</h2>
-      <div class="pay-row">
-        <span><strong>Email:</strong> Wwealthfinderglobal@gmail.com</span>
-        <button type="button" onclick="copyText('Wwealthfinderglobal@gmail.com')">Copy</button>
-      </div>
-      <div class="pay-row">
-        <span><strong>Bitcoin (BTC):</strong> bc1qcumymgpnwm0f9n6932z6rc5e0p0t4wns5m0unx</span>
-        <button type="button" onclick="copyText('bc1qcumymgpnwm0f9n6932z6rc5e0p0t4wns5m0unx')">Copy</button>
-      </div>
-      <div class="pay-row">
-        <span><strong>Ethereum (ETH):</strong> 0xc109f48d281f335967488bCAbb333d44fd49a6Cc</span>
-        <button type="button" onclick="copyText('0xc109f48d281f335967488bCAbb333d44fd49a6Cc')">Copy</button>
-      </div>
-      <div class="pay-row">
-        <span><strong>USDT (TRC20):</strong> TEkW5pjtM4hrbwCZWAGSWkDacUxnyFpi7V</span>
-        <button type="button" onclick="copyText('TEkW5pjtM4hrbwCZWAGSWkDacUxnyFpi7V')">Copy</button>
-      </div>
-      <form id="giftCardForm" style="margin-top:14px;">
-        <div class="grid">
-          <label>Gift Card Type
-            <select id="gcType">
-              <option>Razer Gold</option>
-              <option>Steam</option>
-              <option>General Gift Card</option>
-            </select>
-          </label>
-          <label>Code / Reference
-            <input id="gcCode" required placeholder="Enter card code or note" />
-          </label>
+    <section id="donate" class="donate-box">
+      <h2>Donate via Trust Wallet &amp; Direct Support</h2>
+      <p class="muted">
+        Send your Trust Wallet addresses in Team Mode or email <strong>Wwealthfinderglobal@gmail.com</strong> for verification and receipts.
+      </p>
+      <div class="wallet-list">
+        <div class="wallet-card">
+          <strong>Bitcoin (BTC)</strong><br />
+          <code>Add your BTC Trust Wallet address</code>
         </div>
-        <button type="submit" class="primary" style="margin-top:12px;">Notify via Email</button>
-      </form>
+        <div class="wallet-card">
+          <strong>Ethereum (ETH)</strong><br />
+          <code>Add your ETH Trust Wallet address</code>
+        </div>
+        <div class="wallet-card">
+          <strong>USDT (TRC20)</strong><br />
+          <code>Add your Tron TRC20 USDT address</code>
+        </div>
+      </div>
+    </section>
+
+    <section id="team-panel" class="team-panel">
+      <h2>Team Mode (PIN Protected)</h2>
+      <p class="muted">
+        Upload new <code>.jpg</code> files directly to the repository root on <code>main</code>, then match their exact filenames in <code>CARDS</code>.
+      </p>
+      <div id="team-status" class="muted"></div>
     </section>
   </main>
 
-  <section id="teamDashboard" class="hidden" style="max-width:1120px;margin:0 auto;padding:24px 16px 56px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-      <h2>Private Team Dashboard</h2>
-      <button type="button" onclick="exitTeamMode()">Exit Team Mode</button>
-    </div>
-    <div class="tabs">
-      <button type="button" onclick="switchTeamTab('post')">Post Listing</button>
-      <button type="button" onclick="switchTeamTab('photos')">Photo Manager</button>
-      <button type="button" onclick="switchTeamTab('logs')">Donations Log</button>
-      <button type="button" onclick="switchTeamTab('security')">PIN &amp; Security</button>
-    </div>
-    <div id="tab-post" class="panel">
-      <h3>Upload Photo (Gallery/Files vs Camera)</h3>
-      <div class="grid">
-        <label>Choose from Gallery / Files
-          <input type="file" id="galleryInput" accept="image/*" />
-        </label>
-        <label>Take Photo (Camera)
-          <input type="file" id="cameraInput" accept="image/*" capture="environment" />
-        </label>
-      </div>
-      <p id="uploadStatus" class="muted" style="margin-top:10px;">No file selected yet.</p>
-    </div>
-    <div id="tab-photos" class="panel hidden">
-      <h3>Configured Photo Slots</h3>
-      <p class="muted">Update CARDS in index.html to match the exact .jpg filenames in your repo root.</p>
-    </div>
-    <div id="tab-logs" class="panel hidden">
-      <h3>Local Gift Card Notifications</h3>
-      <ul id="gcLogList"></ul>
-    </div>
-    <div id="tab-security" class="panel hidden">
-      <h3>Change Team PIN</h3>
-      <input type="password" id="newPinInput" placeholder="New PIN" />
-      <button type="button" class="primary" style="margin-top:10px;" onclick="updatePin()">Save New PIN Hash</button>
-    </div>
-  </section>
-
-  <div id="teamLoginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
-    <div class="card" style="width:100%;max-width:360px;">
-      <h3 id="pinTitle">Team Mode PIN</h3>
-      <p class="muted">Enter your team PIN to open the dashboard.</p>
-      <input type="password" id="teamPinInput" autocomplete="current-password" placeholder="Enter PIN" />
-      <p id="pinError" class="muted" style="color:#fca5a5;"></p>
-      <div style="display:flex;gap:8px;margin-top:12px;">
-        <button type="button" class="primary" onclick="verifyTeamPin()">Unlock</button>
-        <button type="button" onclick="closeTeamLogin()">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <footer>
-    <button type="button" id="teamModeBtnFooter">Team Mode</button>
-    <p class="muted">WealthFinder Global Sanctuary · Wwealthfinderglobal@gmail.com</p>
-  </footer>
-
   <script>
-    const PIN_STORAGE_KEY = 'wf_team_pin_hash';
-    const DEFAULT_PIN = '2003';
-    const LOG_STORAGE_KEY = 'wf_gc_logs';
-
     const CARDS = {
       women: [
         { title: 'Displaced Camp Shelter', caption: 'Temporary tents and tarps housing displaced families seeking safe ground.', img: '815399f3fc0776963c7743a712159b30.jpg' },
@@ -296,19 +260,20 @@
         { title: 'Pregnant Mother in Need', caption: 'Providing food, prenatal care, and safe shelter for expectant mothers.', img: '123884.jpg' },
         { title: 'Displaced Woman in Tent', caption: 'Emergency outreach, hygiene kits, and bedding inside temporary shelters.', img: '123877.jpg' },
         { title: 'Mother & Infant Box Shelter', caption: 'Urgent rations, warmth, and camp protection for mothers and babies.', img: '123880_2.jpg' },
-        { title: 'Emergency Tent Relief', caption: 'Supplies, clean water, and recovery support inside displaced family tents.', img: '123877_2.jpg' }
+        { title: 'Emergency Tent Relief', caption: 'Supplies, clean water, and recovery support inside displaced family tents.', img: '123877_2.jpg' },
+        { title: 'Camp Relief Update', caption: 'Field documentation from our women and IDP camp support batch.', img: 'IMG-20261224-WA0003.jpg' }
       ],
       medical: [
         { title: 'Hospital Ward Support', caption: 'Helping patients and crowded wards cover urgent treatment and medication.', img: 'patient.jpg' },
-        { title: 'Emergency Warehouse Shelter', caption: 'Row upon row of cots, linens, and medical care for evacuated residents.', img: '125339.jpg' },
+        { title: 'Emergency Warehouse Shelter', caption: 'Row upon row of cots, linens, and medical care for evacuated residents.', img: '125339_2.jpg' },
         { title: 'Damaged Facility Recovery', caption: 'Clearing rubble and restoring safe rooms for community medical care.', img: '89d4e5a882059585b19500b5d0520d5c.jpg' },
         { title: 'Elderly Nursing Home Care', caption: 'Supplies, warm meals, and daily assistance for elderly residents.', img: 'elderly_nursing_home.jpg' },
         { title: 'Sanctuary Relief Volunteers', caption: 'Field teams coordinating food, blankets, and emergency street outreach.', img: 'volunteers.jpg' }
       ],
       military: [
         { title: 'Wounded Military Aid', caption: 'Medical support, recovery supplies, and assistance for injured officers.', img: 'soldiers.jpg' },
-        { title: 'Combat Medic Field Care', caption: 'Emergency neck and trauma bandaging administered under field conditions.', img: '125337.jpg' },
-        { title: 'Wounded Officer Clinic Treatment', caption: 'Focused leg-injury dressing and follow-up care for service members.', img: '125336.jpg' },
+        { title: 'Combat Medic Field Care', caption: 'Emergency neck and trauma bandaging administered under field conditions.', img: '125337_2.jpg' },
+        { title: 'Wounded Officer Clinic Treatment', caption: 'Focused leg-injury dressing and follow-up care for service members.', img: '125336_2.jpg' },
         { title: 'Field Aid & Family Outreach', caption: 'Delivering rations and direct support to children and families in camps.', img: 'IMG-20261224-WA0013.jpg' }
       ],
       children: [
@@ -327,8 +292,8 @@
         { title: 'Thin Street Dog Rescue', category: 'dogs', caption: 'Feeding and gentle rehabilitation for a malnourished stray.', img: '123879.jpg' },
         { title: 'Umbrella Shelter Dog', category: 'dogs', caption: 'Temporary protection and dry bedding out of the rain.', img: '123881.jpg' },
         { title: 'Tabby Kitten', category: 'cats', caption: 'Safe foster care, meals, and checkups for a rescued kitten.', img: 'tabby_kitten.jpg' },
-        { title: 'Bandaged Kitten Recovery', category: 'cats', caption: 'Protective body and limb wraps while healing from injury.', img: '125331.jpg' },
-        { title: 'ICU Tabby Cat Support', category: 'cats', caption: 'IV fluids, paw care, and quiet recovery monitoring.', img: '125330.jpg' },
+        { title: 'Bandaged Kitten Recovery', category: 'cats', caption: 'Protective body and limb wraps while healing from injury.', img: '125331_2.jpg' },
+        { title: 'ICU Tabby Cat Support', category: 'cats', caption: 'IV fluids, paw care, and quiet recovery monitoring.', img: '125330_2.jpg' },
         { title: 'Rescued Street Kitten', category: 'cats', caption: 'Medical attention and gentle shelter for a stray kitten.', img: '123870.jpg' },
         { title: 'White Rabbit', category: 'rabbits', caption: 'Safe enclosure, fresh greens, and daily sanctuary care.', img: 'white_rabbit.jpg' },
         { title: 'Black Rabbit Kits', category: 'rabbits', caption: 'Nursing care and clean bedding for young rabbit kits.', img: 'black_rabbit_kits.jpg' },
@@ -344,128 +309,56 @@
       return `
         <article class="card">
           <div class="photo-box">
-            <img src="${item.img}" alt="${item.title}" loading="lazy" onerror="this.closest('.card').style.display='none';" />
+            <img
+              src="${item.img}"
+              alt="${item.title}"
+              loading="lazy"
+              onerror="this.remove(); this.parentElement.innerHTML='<div class=\\'missing-file\\'>Not uploaded in root yet:<br><strong>${item.img}</strong></div>';"
+            />
           </div>
           <h3>${item.title}</h3>
           <p class="card-caption">${item.caption || ''}</p>
-          <a href="#donate">Support this cause →</a>
+          <a href="#donate">Support this cause &rarr;</a>
         </article>
       `;
     }
 
-    function renderAllGrids(animalFilter = 'all') {
-      document.getElementById('womenGrid').innerHTML = CARDS.women.map(createCardHTML).join('');
-      document.getElementById('medicalGrid').innerHTML = CARDS.medical.map(createCardHTML).join('');
-      document.getElementById('militaryGrid').innerHTML = CARDS.military.map(createCardHTML).join('');
-      document.getElementById('childrenGrid').innerHTML = CARDS.children.map(createCardHTML).join('');
+    function renderSections() {
+      ['women', 'medical', 'military', 'children'].forEach((key) => {
+        const el = document.getElementById(`grid-${key}`);
+        if (el) el.innerHTML = CARDS[key].map(createCardHTML).join('');
+      });
+      filterAnimals('all');
+    }
 
-      const filteredAnimals = animalFilter === 'all'
+    function filterAnimals(category, btn) {
+      if (btn) {
+        document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const list = category === 'all'
         ? CARDS.animals
-        : CARDS.animals.filter(a => a.category === animalFilter);
-      document.getElementById('animalsGrid').innerHTML = filteredAnimals.map(createCardHTML).join('');
+        : CARDS.animals.filter((item) => item.category === category);
+      const el = document.getElementById('grid-animals');
+      if (el) el.innerHTML = list.map(createCardHTML).join('');
     }
 
-    document.querySelectorAll('#animalFilters button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#animalFilters button').forEach(b => b.classList.remove('primary'));
-        btn.classList.add('primary');
-        renderAllGrids(btn.dataset.filter);
-      });
-    });
-
-    function copyText(text) {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(() => alert('Copied: ' + text));
+    function toggleTeamMode() {
+      const pin = prompt('Enter Team Mode PIN:');
+      if (pin === null) return;
+      const panel = document.getElementById('team-panel');
+      const status = document.getElementById('team-status');
+      if (pin.trim() === '2026') {
+        panel.classList.add('open');
+        const total = Object.values(CARDS).reduce((sum, arr) => sum + arr.length, 0);
+        status.textContent = `Unlocked. ${total} total cards configured across all relief categories.`;
+        panel.scrollIntoView({ behavior: 'smooth' });
       } else {
-        prompt('Copy this text:', text);
+        alert('Incorrect PIN.');
       }
     }
 
-    document.getElementById('giftCardForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const type = document.getElementById('gcType').value;
-      const code = document.getElementById('gcCode').value.trim();
-      const logs = JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || '[]');
-      logs.unshift({ type, code, time: new Date().toLocaleString() });
-      localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(logs));
-      renderLogs();
-      const subject = encodeURIComponent(`Donation Notification: ${type}`);
-      const body = encodeURIComponent(`Gift Card Type: ${type}\nCode / Reference: ${code}`);
-      window.location.href = `mailto:Wwealthfinderglobal@gmail.com?subject=${subject}&body=${body}`;
-    });
-
-    function renderLogs() {
-      const list = document.getElementById('gcLogList');
-      const logs = JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || '[]');
-      list.innerHTML = logs.length
-        ? logs.map(l => `<li><strong>${l.type}</strong>: ${l.code} <span class="muted">(${l.time})</span></li>`).join('')
-        : '<li class="muted">No gift card notifications yet.</li>';
-    }
-
-    async function hashPin(pin) {
-      const enc = new TextEncoder().encode(pin);
-      const buf = await crypto.subtle.digest('SHA-256', enc);
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    function openTeamLogin() {
-      document.getElementById('pinError').textContent = '';
-      document.getElementById('teamPinInput').value = '';
-      document.getElementById('teamLoginModal').classList.add('open');
-    }
-
-    function closeTeamLogin() {
-      document.getElementById('teamLoginModal').classList.remove('open');
-    }
-
-    async function verifyTeamPin() {
-      const entered = document.getElementById('teamPinInput').value.trim();
-      const savedHash = localStorage.getItem(PIN_STORAGE_KEY);
-      const enteredHash = await hashPin(entered);
-      const defaultHash = await hashPin(DEFAULT_PIN);
-
-      if (enteredHash === (savedHash || defaultHash)) {
-        closeTeamLogin();
-        document.getElementById('donorView').classList.add('hidden');
-        document.getElementById('teamDashboard').classList.remove('hidden');
-        renderLogs();
-      } else {
-        document.getElementById('pinError').textContent = 'Incorrect PIN.';
-      }
-    }
-
-    function exitTeamMode() {
-      document.getElementById('teamDashboard').classList.add('hidden');
-      document.getElementById('donorView').classList.remove('hidden');
-    }
-
-    function switchTeamTab(tab) {
-      ['post', 'photos', 'logs', 'security'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-      });
-    }
-
-    async function updatePin() {
-      const newPin = document.getElementById('newPinInput').value.trim();
-      if (!newPin) return alert('Please enter a new PIN.');
-      localStorage.setItem(PIN_STORAGE_KEY, await hashPin(newPin));
-      document.getElementById('newPinInput').value = '';
-      alert('PIN updated for this browser.');
-    }
-
-    ['galleryInput', 'cameraInput'].forEach(id => {
-      document.getElementById(id).addEventListener('change', e => {
-        const file = e.target.files[0];
-        document.getElementById('uploadStatus').textContent = file
-          ? `Selected: ${file.name} (${Math.round(file.size / 1024)} KB)`
-          : 'No file selected yet.';
-      });
-    });
-
-    document.getElementById('teamModeBtnHeader').addEventListener('click', openTeamLogin);
-    document.getElementById('teamModeBtnFooter').addEventListener('click', openTeamLogin);
-
-    renderAllGrids();
+    renderSections();
   </script>
 </body>
 </html>
