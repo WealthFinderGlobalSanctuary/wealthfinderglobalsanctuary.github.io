@@ -35,8 +35,8 @@
       background: rgba(11, 18, 32, 0.94);
       border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
-    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     a { color: #6ee7b7; text-decoration: none; font-size: 0.92rem; }
     button {
       cursor: pointer;
@@ -49,28 +49,46 @@
     }
     button.primary { background: var(--accent); color: #052e16; border-color: transparent; font-weight: 700; }
     main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 56px; }
-    section { margin-top: 32px; }
-    h1, h2, h3 { margin: 0 0 10px; }
+    section { margin-top: 34px; }
+    h1, h2, h3 { margin: 0 0 8px; }
+    .section-desc { color: var(--muted); font-size: 0.93rem; margin: 0 0 14px; }
     .card, .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .prayer-box {
+      margin-top: 12px;
+      padding: 16px;
+      border-left: 4px solid var(--accent);
+      background: var(--surface-2);
+      border-radius: 8px;
+      font-style: italic;
+      color: #e2e8f0;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
     }
     .photo-box {
       width: 100%;
-      height: 190px;
+      height: 200px;
       border-radius: 10px;
       overflow: hidden;
       background: var(--surface-2);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-caption {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: 0 0 12px;
+      flex-grow: 1;
+    }
     .pay-row {
       display: flex;
       flex-wrap: wrap;
@@ -115,17 +133,14 @@
 <body>
   <header>
     <div class="brand">
-      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M16 3L27 8v8c0 7.5-4.7 12.4-11 13-6.3-.6-11-5.5-11-13V8l11-5z" fill="#10b981" fill-opacity="0.2" stroke="#10b981" stroke-width="2"/>
-        <path d="M16 22c-3.5-2.4-5.5-4.5-5.5-6.9A2.6 2.6 0 0 1 16 13.7a2.6 2.6 0 0 1 5.5 1.4c0 2.4-2 4.5-5.5 6.9z" fill="#10b981"/>
-      </svg>
       <span>WealthFinder Global Sanctuary</span>
     </div>
     <nav class="nav-actions">
-      <a href="#blessing">Blessing</a>
+      <a href="#blessing">Welcome Prayer</a>
+      <a href="#women">Women &amp; IDP Camps</a>
       <a href="#medical">Medical &amp; Homeless</a>
       <a href="#military">Military Aid</a>
-      <a href="#children">Children Aid</a>
+      <a href="#children">Children &amp; Schools</a>
       <a href="#animals">Animals</a>
       <a href="#donate">Donate</a>
       <button type="button" id="teamModeBtnHeader" class="primary">Team Mode</button>
@@ -134,27 +149,39 @@
 
   <main id="donorView">
     <section id="blessing" class="card">
-      <h1>Donor Blessing &amp; Direct Relief</h1>
-      <p class="muted">Thank you for standing with families in crisis, wounded officers, vulnerable children, and rescue animals. Contact: <strong>Wwealthfinderglobal@gmail.com</strong>.</p>
+      <h1>Welcome Prayer &amp; Donor Blessing</h1>
+      <div class="prayer-box">
+        “May peace, strength, and provision fill your home today. For every hand that gives, every prayer lifted, and every life protected, may grace return to you in abundance—bringing healing to the sick, shelter to the displaced, hope to mothers and children, and safety to every creature in our care. Amen.”
+      </div>
+      <p class="muted" style="margin-top:12px;">Every photo below documents our ongoing relief, shelter renovation, medical care, and animal rescue mission. Contact: <strong>Wwealthfinderglobal@gmail.com</strong>.</p>
+    </section>
+
+    <section id="women">
+      <h2>Women, Mothers &amp; IDP Camp Renovation</h2>
+      <p class="section-desc">Emergency shelter, food support, and tent/camp repairs for displaced mothers and families.</p>
+      <div class="grid" id="womenGrid"></div>
     </section>
 
     <section id="medical">
-      <h2>Medical Bills &amp; Homeless Aid</h2>
+      <h2>Medical Bills, Facility Repair &amp; Homeless Aid</h2>
+      <p class="section-desc">Supporting urgent hospital care, mass-shelter cots, damaged facility cleanup, and unhoused neighbors.</p>
       <div class="grid" id="medicalGrid"></div>
     </section>
 
     <section id="military">
       <h2>Wounded Military Officers &amp; War Relief</h2>
+      <p class="section-desc">Providing combat medic care, recovery supplies, food rations, and family outreach in crisis zones.</p>
       <div class="grid" id="militaryGrid"></div>
     </section>
 
     <section id="children">
-      <h2>Helping Children in Need</h2>
+      <h2>Children Aid, Meals &amp; School Rebuilds</h2>
+      <p class="section-desc">Hot meals, medical care, supplies, and safer classrooms for children in need.</p>
       <div class="grid" id="childrenGrid"></div>
     </section>
 
     <section id="animals">
-      <h2>Animals to Adopt, Buy or Sponsor</h2>
+      <h2>Animals to Adopt, Rescue or Sponsor</h2>
       <div class="tabs" id="animalFilters">
         <button type="button" data-filter="all" class="primary">All</button>
         <button type="button" data-filter="dogs">Dogs</button>
@@ -226,7 +253,7 @@
     </div>
     <div id="tab-photos" class="panel hidden">
       <h3>Configured Photo Slots</h3>
-      <p class="muted">patient.jpg, food_drive.jpg, elderly_nursing_home.jpg, volunteers.jpg, soldiers.jpg, child_care.jpg, children_gifts.jpg, yorkie_puppy.jpg, wet_puppy.jpg, tabby_kitten.jpg, white_rabbit.jpg, black_rabbit_kits.jpg, rabbit_newborns.jpg, birds.jpg, parrots.jpg, donkey.jpg, donkeys.jpg</p>
+      <p class="muted">Update CARDS in index.html to match the exact .jpg filenames in your repo root.</p>
     </div>
     <div id="tab-logs" class="panel hidden">
       <h3>Local Gift Card Notifications</h3>
@@ -234,7 +261,6 @@
     </div>
     <div id="tab-security" class="panel hidden">
       <h3>Change Team PIN</h3>
-      <p class="muted">Static client-side PINs are not server-enforced; use backend auth (e.g., Supabase or Firebase Auth) in production.</p>
       <input type="password" id="newPinInput" placeholder="New PIN" />
       <button type="button" class="primary" style="margin-top:10px;" onclick="updatePin()">Save New PIN Hash</button>
     </div>
@@ -264,30 +290,53 @@
     const LOG_STORAGE_KEY = 'wf_gc_logs';
 
     const CARDS = {
+      women: [
+        { title: 'Displaced Camp Shelter', caption: 'Temporary tents and tarps housing displaced families seeking safe ground.', img: '815399f3fc0776963c7743a712159b30.jpg' },
+        { title: 'Flooded Camp & Child Relief', caption: 'Supporting families navigating standing water, wet bedding, and tent repairs.', img: 'IMG-20261224-WA0001.jpg' },
+        { title: 'Pregnant Mother in Need', caption: 'Providing food, prenatal care, and safe shelter for expectant mothers.', img: '123884.jpg' },
+        { title: 'Displaced Woman in Tent', caption: 'Emergency outreach, hygiene kits, and bedding inside temporary shelters.', img: '123877.jpg' },
+        { title: 'Mother & Infant Box Shelter', caption: 'Urgent rations, warmth, and camp protection for mothers and babies.', img: '123880_2.jpg' },
+        { title: 'Emergency Tent Relief', caption: 'Supplies, clean water, and recovery support inside displaced family tents.', img: '123877_2.jpg' }
+      ],
       medical: [
-        { title: 'Emergency Ward Support', img: 'patient.jpg' },
-        { title: 'Community Food Drive', img: 'food_drive.jpg' },
-        { title: 'Elderly Nursing Home Care', img: 'elderly_nursing_home.jpg' },
-        { title: 'Sanctuary Relief Volunteers', img: 'volunteers.jpg' }
+        { title: 'Hospital Ward Support', caption: 'Helping patients and crowded wards cover urgent treatment and medication.', img: 'patient.jpg' },
+        { title: 'Emergency Warehouse Shelter', caption: 'Row upon row of cots, linens, and medical care for evacuated residents.', img: '125339.jpg' },
+        { title: 'Damaged Facility Recovery', caption: 'Clearing rubble and restoring safe rooms for community medical care.', img: '89d4e5a882059585b19500b5d0520d5c.jpg' },
+        { title: 'Elderly Nursing Home Care', caption: 'Supplies, warm meals, and daily assistance for elderly residents.', img: 'elderly_nursing_home.jpg' },
+        { title: 'Sanctuary Relief Volunteers', caption: 'Field teams coordinating food, blankets, and emergency street outreach.', img: 'volunteers.jpg' }
       ],
       military: [
-        { title: 'Wounded Military Aid', img: 'soldiers.jpg' }
+        { title: 'Wounded Military Aid', caption: 'Medical support, recovery supplies, and assistance for injured officers.', img: 'soldiers.jpg' },
+        { title: 'Combat Medic Field Care', caption: 'Emergency neck and trauma bandaging administered under field conditions.', img: '125337.jpg' },
+        { title: 'Wounded Officer Clinic Treatment', caption: 'Focused leg-injury dressing and follow-up care for service members.', img: '125336.jpg' },
+        { title: 'Field Aid & Family Outreach', caption: 'Delivering rations and direct support to children and families in camps.', img: 'IMG-20261224-WA0013.jpg' }
       ],
       children: [
-        { title: 'Child Care & Medical Relief', img: 'child_care.jpg' },
-        { title: 'Gifts & Supplies for Children', img: 'children_gifts.jpg' }
+        { title: 'Siblings in Hospital Care', caption: 'Supporting children receiving urgent oxygen and pediatric treatment.', img: 'child_care.jpg' },
+        { title: 'Gifts & Supplies for Children', caption: 'Distributing clothing, food, and essential daily items to young ones.', img: 'children_gifts.jpg' },
+        { title: 'Classroom Learning Support', caption: 'Helping students keep learning despite damaged roofs and worn desks.', img: '7de6ad3883e9aea9af646e2d1109f024.jpg' },
+        { title: 'Outdoor School Rebuild', caption: 'Funding safer structures, seating, and learning materials for rural students.', img: '488da4a8b20d4da3431e19234046e467.jpg' },
+        { title: 'Community Meal Line', caption: 'Providing hot meals and clean drinking water for children in need.', img: 'IMG-20261224-WA0012.jpg' }
       ],
       animals: [
-        { title: 'Yorkie Puppy', category: 'dogs', img: 'yorkie_puppy.jpg' },
-        { title: 'Rescued Puppy', category: 'dogs', img: 'wet_puppy.jpg' },
-        { title: 'Tabby Kitten', category: 'cats', img: 'tabby_kitten.jpg' },
-        { title: 'White Rabbit', category: 'rabbits', img: 'white_rabbit.jpg' },
-        { title: 'Black Rabbit Kits', category: 'rabbits', img: 'black_rabbit_kits.jpg' },
-        { title: 'Newborn Rabbits', category: 'rabbits', img: 'rabbit_newborns.jpg' },
-        { title: 'Sanctuary Birds', category: 'birds', img: 'birds.jpg' },
-        { title: 'Rescued Parrots', category: 'birds', img: 'parrots.jpg' },
-        { title: 'Sanctuary Donkey', category: 'birds', img: 'donkey.jpg' },
-        { title: 'Rescued Donkeys', category: 'birds', img: 'donkeys.jpg' }
+        { title: 'Yorkie Puppy', category: 'dogs', caption: 'Small rescue puppy receiving care, nutrition, and shelter.', img: 'yorkie_puppy.jpg' },
+        { title: 'Rescued Puppy', category: 'dogs', caption: 'Warmth, drying, and veterinary checkup after street rescue.', img: 'wet_puppy.jpg' },
+        { title: 'Emergency Vet Care (Dog)', category: 'dogs', caption: 'Diagnostic exam and urgent medical stabilization.', img: 'b798faaeaf54ea0b83177efed5be747d.jpg' },
+        { title: 'IV Recovery Care (Dog)', category: 'dogs', caption: 'Hydration therapy, wound dressings, and closely monitored rest.', img: 'd57f1cabf0172a969e911d4719b5c810.jpg' },
+        { title: 'Facial Wound Rescue (Dog)', category: 'dogs', caption: 'Targeted veterinary treatment and ongoing recovery care.', img: '979756438d53f65ec57c09aa482afcb8.jpg' },
+        { title: 'Thin Street Dog Rescue', category: 'dogs', caption: 'Feeding and gentle rehabilitation for a malnourished stray.', img: '123879.jpg' },
+        { title: 'Umbrella Shelter Dog', category: 'dogs', caption: 'Temporary protection and dry bedding out of the rain.', img: '123881.jpg' },
+        { title: 'Tabby Kitten', category: 'cats', caption: 'Safe foster care, meals, and checkups for a rescued kitten.', img: 'tabby_kitten.jpg' },
+        { title: 'Bandaged Kitten Recovery', category: 'cats', caption: 'Protective body and limb wraps while healing from injury.', img: '125331.jpg' },
+        { title: 'ICU Tabby Cat Support', category: 'cats', caption: 'IV fluids, paw care, and quiet recovery monitoring.', img: '125330.jpg' },
+        { title: 'Rescued Street Kitten', category: 'cats', caption: 'Medical attention and gentle shelter for a stray kitten.', img: '123870.jpg' },
+        { title: 'White Rabbit', category: 'rabbits', caption: 'Safe enclosure, fresh greens, and daily sanctuary care.', img: 'white_rabbit.jpg' },
+        { title: 'Black Rabbit Kits', category: 'rabbits', caption: 'Nursing care and clean bedding for young rabbit kits.', img: 'black_rabbit_kits.jpg' },
+        { title: 'Newborn Rabbits', category: 'rabbits', caption: 'Protected nesting space and warm shelter for newborns.', img: 'rabbit_newborns.jpg' },
+        { title: 'Sanctuary Birds', category: 'birds', caption: 'Daily seed, clean water, and safe roosting space.', img: 'birds.jpg' },
+        { title: 'Rescued Parrots', category: 'birds', caption: 'Rehabilitation and enrichment for rescued parrots.', img: 'parrots.jpg' },
+        { title: 'Sanctuary Donkey', category: 'birds', caption: 'Rest, hoof care, and clean pasture for working rescues.', img: 'donkey.jpg' },
+        { title: 'Rescued Donkeys', category: 'birds', caption: 'Ongoing feed, shade, and shelter for sanctuary donkeys.', img: 'donkeys.jpg' }
       ]
     };
 
@@ -295,15 +344,17 @@
       return `
         <article class="card">
           <div class="photo-box">
-            <img src="${item.img}" alt="${item.title}" loading="lazy" />
+            <img src="${item.img}" alt="${item.title}" loading="lazy" onerror="this.closest('.card').style.display='none';" />
           </div>
           <h3>${item.title}</h3>
+          <p class="card-caption">${item.caption || ''}</p>
           <a href="#donate">Support this cause →</a>
         </article>
       `;
     }
 
     function renderAllGrids(animalFilter = 'all') {
+      document.getElementById('womenGrid').innerHTML = CARDS.women.map(createCardHTML).join('');
       document.getElementById('medicalGrid').innerHTML = CARDS.medical.map(createCardHTML).join('');
       document.getElementById('militaryGrid').innerHTML = CARDS.military.map(createCardHTML).join('');
       document.getElementById('childrenGrid').innerHTML = CARDS.children.map(createCardHTML).join('');
