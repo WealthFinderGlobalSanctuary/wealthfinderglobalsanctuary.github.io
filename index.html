@@ -66,6 +66,17 @@
       font-size: 0.85rem;
     }
     .btn:hover { background: var(--accent-dark); color: #fff; }
+    .btn-small {
+      background: #1e2f4a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      margin-top: 6px;
+    }
+    .btn-small:hover { background: var(--accent); color: #04130d; }
     .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 64px; }
     .prayer-box {
       background: linear-gradient(135deg, #13243f, #0d2b2b);
@@ -137,15 +148,21 @@
       padding: 20px;
       margin-top: 32px;
     }
-    .wallet-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+    .wallet-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
     .wallet-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
+      padding: 14px;
       font-size: 0.88rem;
     }
-    code { color: #a7f3d0; word-break: break-all; }
+    .wallet-card strong { display: block; margin-bottom: 4px; color: #fff; }
+    code { color: #a7f3d0; word-break: break-all; font-size: 0.84rem; }
     .team-panel {
       display: none;
       margin-top: 24px;
@@ -155,6 +172,14 @@
       padding: 16px;
     }
     .team-panel.open { display: block; }
+    .pin-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .pin-row input {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+    }
   </style>
 </head>
 <body>
@@ -223,32 +248,55 @@
     </section>
 
     <section id="donate" class="donate-box">
-      <h2>Donate via Trust Wallet &amp; Direct Support</h2>
+      <h2>Payment Methods &amp; Direct Support</h2>
       <p class="muted">
-        Send your Trust Wallet addresses in Team Mode or email <strong>Wwealthfinderglobal@gmail.com</strong> for verification and receipts.
+        Send crypto directly to our Trust Wallet addresses below, or email gift card details/receipts to
+        <strong>Wwealthfinderglobal@gmail.com</strong>.
       </p>
       <div class="wallet-list">
         <div class="wallet-card">
-          <strong>Bitcoin (BTC)</strong><br />
-          <code>Add your BTC Trust Wallet address</code>
+          <strong>Bitcoin (BTC)</strong>
+          <code id="btc-addr">bc1qcumymgpnwm0f9n6932z6rc5e0p0t4wns5m0unx</code><br />
+          <button class="btn-small" type="button" onclick="copyText('btc-addr', this)">Copy BTC Address</button>
         </div>
         <div class="wallet-card">
-          <strong>Ethereum (ETH)</strong><br />
-          <code>Add your ETH Trust Wallet address</code>
+          <strong>Ethereum (ETH)</strong>
+          <code id="eth-addr">0xc109f48d281f335967488bCAbb333d44fd49a6Cc</code><br />
+          <button class="btn-small" type="button" onclick="copyText('eth-addr', this)">Copy ETH Address</button>
         </div>
         <div class="wallet-card">
-          <strong>USDT (TRC20)</strong><br />
-          <code>Add your Tron TRC20 USDT address</code>
+          <strong>USDT — Tron (TRC20)</strong>
+          <code id="usdt-addr">TEkW5pjtM4hrbwCZWAGSWkDacUxnyFpi7V</code><br />
+          <button class="btn-small" type="button" onclick="copyText('usdt-addr', this)">Copy TRC20 Address</button>
+        </div>
+        <div class="wallet-card">
+          <strong>Razer Gold Gift Card</strong>
+          <span class="muted">Send card details and receipt to:</span><br />
+          <code>Wwealthfinderglobal@gmail.com</code>
+        </div>
+        <div class="wallet-card">
+          <strong>Steam Gift Card</strong>
+          <span class="muted">Send card details and receipt to:</span><br />
+          <code>Wwealthfinderglobal@gmail.com</code>
+        </div>
+        <div class="wallet-card">
+          <strong>Apple Gift Card</strong>
+          <span class="muted">Send card details and receipt to:</span><br />
+          <code>Wwealthfinderglobal@gmail.com</code>
         </div>
       </div>
     </section>
 
     <section id="team-panel" class="team-panel">
-      <h2>Team Mode (PIN Protected)</h2>
+      <h2>Team Mode (Local PIN Only)</h2>
       <p class="muted">
-        Upload new <code>.jpg</code> files directly to the repository root on <code>main</code>, then match their exact filenames in <code>CARDS</code>.
+        This PIN only locks Team Mode in this browser. To upload, rename, or delete photos, use your GitHub repository root on <code>main</code>.
       </p>
-      <div id="team-status" class="muted"></div>
+      <div class="pin-row">
+        <input id="new-pin" type="password" placeholder="New Team Mode PIN (4+ chars)" />
+        <button class="btn" type="button" onclick="saveTeamPin()">Save PIN</button>
+      </div>
+      <div id="team-status" class="muted" style="margin-top:10px;"></div>
     </section>
   </main>
 
@@ -343,19 +391,44 @@
       if (el) el.innerHTML = list.map(createCardHTML).join('');
     }
 
+    function copyText(id, btn) {
+      const text = document.getElementById(id).textContent.trim();
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => (btn.textContent = original), 1600);
+      });
+    }
+
+    function getTeamPin() {
+      return localStorage.getItem('wfgs_team_pin') || '2026';
+    }
+
     function toggleTeamMode() {
       const pin = prompt('Enter Team Mode PIN:');
       if (pin === null) return;
       const panel = document.getElementById('team-panel');
       const status = document.getElementById('team-status');
-      if (pin.trim() === '2026') {
+      if (pin.trim() === getTeamPin()) {
         panel.classList.add('open');
         const total = Object.values(CARDS).reduce((sum, arr) => sum + arr.length, 0);
-        status.textContent = `Unlocked. ${total} total cards configured across all relief categories.`;
+        status.textContent = `Unlocked. ${total} cards configured across all categories.`;
         panel.scrollIntoView({ behavior: 'smooth' });
       } else {
         alert('Incorrect PIN.');
       }
+    }
+
+    function saveTeamPin() {
+      const input = document.getElementById('new-pin');
+      const nextPin = (input.value || '').trim();
+      if (nextPin.length < 4) {
+        alert('Use at least 4 characters for the Team Mode PIN.');
+        return;
+      }
+      localStorage.setItem('wfgs_team_pin', nextPin);
+      input.value = '';
+      document.getElementById('team-status').textContent = 'Team Mode PIN updated for this browser.';
     }
 
     renderSections();
