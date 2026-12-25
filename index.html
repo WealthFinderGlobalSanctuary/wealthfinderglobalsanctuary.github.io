@@ -36,9 +36,8 @@
       padding: 10px 14px;
       background: rgba(11, 18, 32, 0.96);
       border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(8px);
     }
-    .brand { font-weight: 700; font-size: 0.95rem; letter-spacing: 0.2px; }
+    .brand { font-weight: 700; font-size: 0.95rem; }
     .nav-actions {
       display: flex;
       gap: 10px;
@@ -83,12 +82,7 @@
       margin-bottom: 24px;
     }
     .prayer-box h1 { margin: 0 0 8px; font-size: 1.6rem; }
-    .proof-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
+    .proof-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .pill {
       background: rgba(16, 185, 129, 0.14);
       border: 1px solid rgba(16, 185, 129, 0.35);
@@ -125,7 +119,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
     }
     .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .proof-fallback {
@@ -197,28 +190,7 @@
       color: var(--text);
       font-size: 0.9rem;
     }
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(4, 8, 16, 0.78);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--panel);
-      border: 1px solid var(--accent);
-      border-radius: 14px;
-      padding: 20px;
-      display: grid;
-      gap: 10px;
-    }
-    .team-panel {
+    .team-gate, .team-panel {
       display: none;
       margin-top: 24px;
       background: #0f1c2e;
@@ -226,7 +198,7 @@
       border-radius: 12px;
       padding: 18px;
     }
-    .team-panel.open { display: block; }
+    .team-gate.open, .team-panel.open { display: block; }
     .pin-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
     .pin-row input, .team-panel select {
       padding: 8px 10px;
@@ -259,7 +231,7 @@
       <a href="#children">Children</a>
       <a href="#animals">Animals</a>
       <a href="#donate">Donate</a>
-      <button class="btn" type="button" onclick="openTeamModal()">Team Mode</button>
+      <button class="btn" type="button" onclick="openTeamGate()">Team Mode</button>
     </nav>
   </header>
 
@@ -278,6 +250,43 @@
       <p class="muted" style="margin-top:12px;margin-bottom:0;">
         Direct contact: <strong>Wwealthfinderglobal@gmail.com</strong>
       </p>
+    </section>
+
+    <section id="team-gate" class="team-gate">
+      <h2 style="margin:0 0 6px;">Team Mode Login</h2>
+      <p class="muted" style="margin:0;">Enter your PIN to unlock Team Mode (default: <strong>2026</strong>).</p>
+      <div class="pin-row">
+        <input id="team-pin-input" type="password" placeholder="Enter PIN" />
+        <button class="btn" type="button" onclick="verifyTeamPin()">Unlock</button>
+        <button class="btn-small" type="button" onclick="closeTeamGate()">Cancel</button>
+      </div>
+      <div id="team-gate-error" style="color:#fca5a5;font-size:0.85rem;margin-top:8px;"></div>
+    </section>
+
+    <section id="team-panel" class="team-panel">
+      <h2>Team Mode — Proof &amp; PIN Controls</h2>
+      <p class="muted">
+        Local browser PIN lock only. Update your PIN, add proof cards for this browser, or check which root files are still missing.
+      </p>
+      <div class="pin-row">
+        <input id="new-pin" type="password" placeholder="New PIN (4+ chars)" />
+        <button class="btn" type="button" onclick="saveTeamPin()">Save PIN</button>
+        <button class="btn-small" type="button" onclick="lockTeamMode()">Lock Team Mode</button>
+      </div>
+      <div class="pin-row" style="margin-top:14px;">
+        <select id="proof-section">
+          <option value="women">Women &amp; IDP</option>
+          <option value="medical">Medical</option>
+          <option value="military">Military</option>
+          <option value="children">Children</option>
+          <option value="animals">Animals</option>
+        </select>
+        <input id="proof-title" type="text" placeholder="Proof title" />
+        <input id="proof-img" type="text" placeholder="Filename or URL (e.g. 125339_2.jpg)" />
+        <button class="btn-small" type="button" onclick="addCustomProof()">Add Proof Card</button>
+      </div>
+      <div id="team-status" class="muted" style="margin-top:10px;"></div>
+      <div id="proof-audit" class="audit-list">Checking root image status...</div>
     </section>
 
     <section id="women">
@@ -357,46 +366,7 @@
         <div id="gc-status" class="muted" style="font-size:0.85rem;"></div>
       </form>
     </section>
-
-    <section id="team-panel" class="team-panel">
-      <h2>Team Mode — Proof &amp; PIN Controls</h2>
-      <p class="muted">
-        Default PIN is <strong>2026</strong> (local browser lock only). Use the tools below to update your PIN, add custom proof cards for this browser, or inspect which root files are still missing on GitHub.
-      </p>
-      <div class="pin-row">
-        <input id="new-pin" type="password" placeholder="New PIN (4+ chars)" />
-        <button class="btn" type="button" onclick="saveTeamPin()">Save PIN</button>
-        <button class="btn-small" type="button" onclick="lockTeamMode()">Lock Team Mode</button>
-      </div>
-      <div class="pin-row" style="margin-top:14px;">
-        <select id="proof-section">
-          <option value="women">Women &amp; IDP</option>
-          <option value="medical">Medical</option>
-          <option value="military">Military</option>
-          <option value="children">Children</option>
-          <option value="animals">Animals</option>
-        </select>
-        <input id="proof-title" type="text" placeholder="Proof title" />
-        <input id="proof-img" type="text" placeholder="Filename or URL (e.g. 125339_2.jpg)" />
-        <button class="btn-small" type="button" onclick="addCustomProof()">Add Proof Card</button>
-      </div>
-      <div id="team-status" class="muted" style="margin-top:10px;"></div>
-      <div id="proof-audit" class="audit-list">Checking root image status...</div>
-    </section>
   </main>
-
-  <div id="team-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="team-modal-title">
-    <div class="modal-card">
-      <h3 id="team-modal-title" style="margin:0;">Enter Team Mode PIN</h3>
-      <p class="muted" style="margin:0;font-size:0.86rem;">Default PIN: <strong>2026</strong></p>
-      <input id="team-pin-input" type="password" placeholder="Enter PIN" style="padding:10px;border-radius:8px;border:1px solid var(--border);background:#0d1627;color:var(--text);" />
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button class="btn-small" type="button" onclick="closeTeamModal()">Cancel</button>
-        <button class="btn" type="button" onclick="verifyTeamPin()">Unlock</button>
-      </div>
-      <div id="team-modal-error" style="color:#fca5a5;font-size:0.84rem;"></div>
-    </div>
-  </div>
 
   <script>
     const BASE_CARDS = {
@@ -466,4 +436,31 @@
       const custom = getCustomProofs();
       const merged = {};
       Object.keys(BASE_CARDS).forEach((key) => {
-        const 
+        const extra = Array.isArray(custom[key]) ? custom[key] : [];
+        merged[key] = [...BASE_CARDS[key], ...extra];
+      });
+      return merged;
+    }
+
+    function altFilename(name) {
+      if (/^https?:\/\//i.test(name)) return name;
+      return name.endsWith('_2.jpg') ? name.replace('_2.jpg', '.jpg') : name.replace('.jpg', '_2.jpg');
+    }
+
+    function handleImgLoad(img, originalName) {
+      imageStatus[originalName] = 'loaded';
+      updateAuditList();
+    }
+
+    function handleImgError(img, originalName) {
+      if (!img.dataset.triedAlt && !/^https?:\/\//i.test(originalName)) {
+        img.dataset.triedAlt = '1';
+        img.src = altFilename(originalName);
+        return;
+      }
+      imageStatus[originalName] = 'missing';
+      const box = img.parentElement;
+      img.remove();
+      box.innerHTML = `
+        <div class="proof-fallback">
+          <strong>Field Proof Pend
