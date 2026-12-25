@@ -463,4 +463,198 @@
       img.remove();
       box.innerHTML = `
         <div class="proof-fallback">
-          <strong>Field Proof Pend
+          <strong>Field Proof Pending Upload</strong>
+          <span>${originalName}</span>
+        </div>
+      `;
+      updateAuditList();
+    }
+
+    function createCardHTML(item) {
+      return `
+        <article class="card">
+          <div class="photo-box">
+            <img
+              src="${item.img}"
+              alt="${item.title}"
+              loading="lazy"
+              onload="handleImgLoad(this, '${item.img}')"
+              onerror="handleImgError(this, '${item.img}')"
+            />
+          </div>
+          <h3>${item.title}</h3>
+          <p class="card-caption">${item.caption || ''}</p>
+          <a href="#donate">Support this cause &rarr;</a>
+        </article>
+      `;
+    }
+
+    function renderSections() {
+      const cards = getMergedCards();
+      ['women', 'medical', 'military', 'children'].forEach((key) => {
+        const el = document.getElementById(`grid-${key}`);
+        if (el) el.innerHTML = cards[key].map(createCardHTML).join('');
+      });
+      filterAnimals(activeAnimalFilter);
+      updateAuditList();
+    }
+
+    function filterAnimals(category, btn) {
+      activeAnimalFilter = category;
+      if (btn) {
+        document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const cards = getMergedCards();
+      const list = category === 'all' ? cards.animals : cards.animals.filter((item) => item.category === category);
+      const el = document.getElementById('grid-animals');
+      if (el) el.innerHTML = list.map(createCardHTML).join('');
+    }
+
+    function updateAuditList() {
+      const audit = document.getElementById('proof-audit');
+      if (!audit) return;
+      const entries = Object.entries(imageStatus);
+      if (!entries.length) {
+        audit.textContent = 'Scroll down through the sections to verify live image loads.';
+        return;
+      }
+      const loaded = entries.filter(([, s]) => s === 'loaded').length;
+      const missing = entries.filter(([, s]) => s === 'missing').map(([name]) => name);
+      audit.innerHTML = `
+        <div><strong>Loaded:</strong> ${loaded} | <strong>Missing in root:</strong> ${missing.length}</div>
+        ${missing.length ? `<div style="margin-top:6px;">${missing.join(', ')}</div>` : '<div style="margin-top:6px;">All checked proof images loaded.</div>'}
+      `;
+    }
+
+    function toggleOtherGiftCard() {
+      const select = document.getElementById('gc-type');
+      const otherInput = document.getElementById('gc-other-name');
+      const isOther = select.value === 'Other';
+      otherInput.style.display = isOther ? 'block' : 'none';
+      otherInput.required = isOther;
+    }
+
+    function getSelectedGiftCardLabel() {
+      const type = document.getElementById('gc-type').value;
+      if (type !== 'Other') return `${type} Gift Card`;
+      const customName = document.getElementById('gc-other-name').value.trim();
+      return customName ? `Other Gift Card (${customName})` : 'Other Gift Card';
+    }
+
+    function buildGiftCardMessage() {
+      const label = getSelectedGiftCardLabel();
+      const amount = document.getElementById('gc-amount').value.trim();
+      const code = document.getElementById('gc-code').value.trim();
+      const donor = document.getElementById('gc-donor').value.trim();
+      const note = document.getElementById('gc-note').value.trim();
+      return [
+        'WealthFinder Global Sanctuary - Gift Card Donation',
+        `Card: ${label}`,
+        `Amount: ${amount}`,
+        `Code: ${code}`,
+        donor ? `Donor: ${donor}` : null,
+        note ? `Note: ${note}` : null
+      ].filter(Boolean).join('\n');
+    }
+
+    function submitGiftCard(e) {
+      e.preventDefault();
+      const label = getSelectedGiftCardLabel();
+      const amount = document.getElementById('gc-amount').value.trim();
+      const body = encodeURIComponent(buildGiftCardMessage());
+      const subject = encodeURIComponent(`${label} Donation (${amount})`);
+      window.location.href = `mailto:Wwealthfinderglobal@gmail.com?subject=${subject}&body=${body}`;
+      document.getElementById('gc-status').textContent =
+        'Opening your email app addressed to Wwealthfinderglobal@gmail.com. If it does not open, tap Copy Summary and paste into Gmail.';
+    }
+
+    function copyGiftCardSummary(btn) {
+      navigator.clipboard.writeText(buildGiftCardMessage()).then(() => {
+        const original = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => (btn.textContent = original), 1600);
+      });
+    }
+
+    function copyText(id, btn) {
+      const text = document.getElementById(id).textContent.trim();
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => (btn.textContent = original), 1600);
+      });
+    }
+
+    function getTeamPin() {
+      return localStorage.getItem('wfgs_team_pin') || '2026';
+    }
+
+    function openTeamGate() {
+      const gate = document.getElementById('team-gate');
+      document.getElementById('team-gate-error').textContent = '';
+      document.getElementById('team-pin-input').value = '';
+      gate.classList.add('open');
+      gate.scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => document.getElementById('team-pin-input').focus(), 80);
+    }
+
+    function closeTeamGate() {
+      document.getElementById('team-gate').classList.remove('open');
+    }
+
+    function verifyTeamPin() {
+      const entered = document.getElementById('team-pin-input').value.trim();
+      if (entered === getTeamPin()) {
+        closeTeamGate();
+        const panel = document.getElementById('team-panel');
+        panel.classList.add('open');
+        const total = Object.values(getMergedCards()).reduce((sum, arr) => sum + arr.length, 0);
+        document.getElementById('team-status').textContent = `Unlocked. ${total} proof cards active.`;
+        updateAuditList();
+        panel.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        document.getElementById('team-gate-error').textContent = 'Incorrect PIN. Try again.';
+      }
+    }
+
+    function lockTeamMode() {
+      document.getElementById('team-panel').classList.remove('open');
+    }
+
+    function saveTeamPin() {
+      const input = document.getElementById('new-pin');
+      const nextPin = (input.value || '').trim();
+      if (nextPin.length < 4) {
+        document.getElementById('team-status').textContent = 'Use at least 4 characters for the PIN.';
+        return;
+      }
+      localStorage.setItem('wfgs_team_pin', nextPin);
+      input.value = '';
+      document.getElementById('team-status').textContent = 'Team Mode PIN updated for this browser.';
+    }
+
+    function addCustomProof() {
+      const section = document.getElementById('proof-section').value;
+      const title = document.getElementById('proof-title').value.trim();
+      const img = document.getElementById('proof-img').value.trim();
+      if (!title || !img) {
+        document.getElementById('team-status').textContent = 'Enter both a proof title and filename/URL.';
+        return;
+      }
+      const custom = getCustomProofs();
+      if (!Array.isArray(custom[section])) custom[section] = [];
+      const entry = { title, caption: 'Added in Team Mode proof manager.', img };
+      if (section === 'animals') entry.category = 'dogs';
+      custom[section].push(entry);
+      localStorage.setItem('wfgs_custom_proofs', JSON.stringify(custom));
+      document.getElementById('proof-title').value = '';
+      document.getElementById('proof-img').value = '';
+      renderSections();
+      document.getElementById('team-status').textContent = `Added "${title}" to ${section}.`;
+    }
+
+    renderSections();
+  </script>
+</body>
+</html>
