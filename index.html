@@ -36,8 +36,9 @@
       padding: 10px 14px;
       background: rgba(11, 18, 32, 0.96);
       border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
     }
-    .brand { font-weight: 700; font-size: 0.95rem; }
+    .brand { font-weight: 700; font-size: 0.95rem; letter-spacing: 0.2px; }
     .nav-actions {
       display: flex;
       gap: 10px;
@@ -73,18 +74,33 @@
       margin-top: 6px;
     }
     .btn-small:hover { background: var(--accent); color: #04130d; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 64px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 72px; }
     .prayer-box {
       background: linear-gradient(135deg, #13243f, #0d2b2b);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 20px;
+      padding: 22px;
       margin-bottom: 24px;
     }
-    .prayer-box h1 { margin: 0 0 8px; font-size: 1.55rem; }
+    .prayer-box h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    .proof-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .pill {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
     .muted { color: var(--muted); }
-    section { scroll-margin-top: 96px; margin-top: 30px; }
-    section h2 { margin: 0 0 6px; font-size: 1.25rem; }
+    section { scroll-margin-top: 96px; margin-top: 32px; }
+    section h2 { margin: 0 0 6px; font-size: 1.28rem; }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -109,15 +125,24 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
     }
     .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .missing-file {
-      padding: 12px;
-      font-size: 0.78rem;
-      color: #fca5a5;
+    .proof-fallback {
+      width: 100%;
+      height: 100%;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
-      word-break: break-all;
+      background: linear-gradient(160deg, #101c31, #0b1322);
+      color: var(--muted);
+      font-size: 0.8rem;
+      gap: 4px;
     }
+    .proof-fallback strong { color: #6ee7b7; font-size: 0.84rem; }
     .card h3 { margin: 0; font-size: 1rem; }
     .card-caption { margin: 0; color: var(--muted); font-size: 0.88rem; flex: 1; }
     .card a { color: #6ee7b7; text-decoration: none; font-size: 0.88rem; font-weight: 600; }
@@ -172,22 +197,54 @@
       color: var(--text);
       font-size: 0.9rem;
     }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 8, 16, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 20px;
+      display: grid;
+      gap: 10px;
+    }
     .team-panel {
       display: none;
       margin-top: 24px;
       background: #0f1c2e;
       border: 1px solid #10b981;
       border-radius: 12px;
-      padding: 16px;
+      padding: 18px;
     }
     .team-panel.open { display: block; }
     .pin-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
-    .pin-row input {
+    .pin-row input, .team-panel select {
       padding: 8px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
+    }
+    .audit-list {
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      max-height: 220px;
+      overflow-y: auto;
+      background: #0b1322;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
     }
   </style>
 </head>
@@ -202,18 +259,25 @@
       <a href="#children">Children</a>
       <a href="#animals">Animals</a>
       <a href="#donate">Donate</a>
-      <button class="btn" type="button" onclick="toggleTeamMode()">Team Mode</button>
+      <button class="btn" type="button" onclick="openTeamModal()">Team Mode</button>
     </nav>
   </header>
 
   <main class="container">
     <section id="prayer" class="prayer-box">
-      <h1>Welcome Prayer</h1>
+      <h1>Welcome Prayer &amp; Field Proof</h1>
       <p>
         May peace, strength, and steady provision rest upon every family, patient, service member, child,
         and rescued creature supported through WealthFinder Global Sanctuary. Amen.
       </p>
-      <p class="muted">Direct contact: <strong>Wwealthfinderglobal@gmail.com</strong></p>
+      <div class="proof-strip">
+        <span class="pill">Verified Field Documentation</span>
+        <span class="pill">Direct Trust Wallet Giving</span>
+        <span class="pill">Gift Card Support (Incl. Other)</span>
+      </div>
+      <p class="muted" style="margin-top:12px;margin-bottom:0;">
+        Direct contact: <strong>Wwealthfinderglobal@gmail.com</strong>
+      </p>
     </section>
 
     <section id="women">
@@ -269,16 +333,18 @@
       </div>
 
       <form class="gc-form" onsubmit="submitGiftCard(event)">
-        <strong>Submit Gift Card (Razer Gold, Steam, Apple)</strong>
+        <strong>Submit Gift Card (Razer Gold, Steam, Apple, or Other)</strong>
         <p class="muted" style="margin:0;font-size:0.86rem;">
           Enter the gift card details below to notify <strong>Wwealthfinderglobal@gmail.com</strong>.
         </p>
         <div class="gc-row">
-          <select id="gc-type" required>
+          <select id="gc-type" onchange="toggleOtherGiftCard()" required>
             <option value="Razer Gold">Razer Gold Gift Card</option>
             <option value="Steam">Steam Gift Card</option>
             <option value="Apple">Apple Gift Card</option>
+            <option value="Other">Other Gift Card</option>
           </select>
+          <input id="gc-other-name" type="text" placeholder="Specify other gift card (e.g. Amazon, Vanilla)" style="display:none;" />
           <input id="gc-amount" type="text" placeholder="Amount (e.g. $50)" required />
           <input id="gc-code" type="text" placeholder="Gift card code / PIN" required />
         </div>
@@ -293,18 +359,47 @@
     </section>
 
     <section id="team-panel" class="team-panel">
-      <h2>Team Mode (Local Browser PIN)</h2>
-      <p class="muted">Changes the PIN on this device only. Upload/rename photos in your GitHub repo root.</p>
+      <h2>Team Mode — Proof &amp; PIN Controls</h2>
+      <p class="muted">
+        Default PIN is <strong>2026</strong> (local browser lock only). Use the tools below to update your PIN, add custom proof cards for this browser, or inspect which root files are still missing on GitHub.
+      </p>
       <div class="pin-row">
         <input id="new-pin" type="password" placeholder="New PIN (4+ chars)" />
         <button class="btn" type="button" onclick="saveTeamPin()">Save PIN</button>
+        <button class="btn-small" type="button" onclick="lockTeamMode()">Lock Team Mode</button>
+      </div>
+      <div class="pin-row" style="margin-top:14px;">
+        <select id="proof-section">
+          <option value="women">Women &amp; IDP</option>
+          <option value="medical">Medical</option>
+          <option value="military">Military</option>
+          <option value="children">Children</option>
+          <option value="animals">Animals</option>
+        </select>
+        <input id="proof-title" type="text" placeholder="Proof title" />
+        <input id="proof-img" type="text" placeholder="Filename or URL (e.g. 125339_2.jpg)" />
+        <button class="btn-small" type="button" onclick="addCustomProof()">Add Proof Card</button>
       </div>
       <div id="team-status" class="muted" style="margin-top:10px;"></div>
+      <div id="proof-audit" class="audit-list">Checking root image status...</div>
     </section>
   </main>
 
+  <div id="team-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="team-modal-title">
+    <div class="modal-card">
+      <h3 id="team-modal-title" style="margin:0;">Enter Team Mode PIN</h3>
+      <p class="muted" style="margin:0;font-size:0.86rem;">Default PIN: <strong>2026</strong></p>
+      <input id="team-pin-input" type="password" placeholder="Enter PIN" style="padding:10px;border-radius:8px;border:1px solid var(--border);background:#0d1627;color:var(--text);" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn-small" type="button" onclick="closeTeamModal()">Cancel</button>
+        <button class="btn" type="button" onclick="verifyTeamPin()">Unlock</button>
+      </div>
+      <div id="team-modal-error" style="color:#fca5a5;font-size:0.84rem;"></div>
+    </div>
+  </div>
+
   <script>
-    const CARDS = {
+    const BASE_CARDS = {
       women: [
         { title: 'Displaced Camp Shelter', caption: 'Temporary tents and tarps housing displaced families.', img: '815399f3fc0776963c7743a712159b30.jpg' },
         { title: 'Flooded Camp & Child Relief', caption: 'Supporting families navigating standing water and repairs.', img: 'IMG-20261224-WA0001.jpg' },
@@ -356,112 +451,19 @@
       ]
     };
 
-    function altFilename(name) {
-      return name.endsWith('_2.jpg') ? name.replace('_2.jpg', '.jpg') : name.replace('.jpg', '_2.jpg');
-    }
+    const imageStatus = {};
+    let activeAnimalFilter = 'all';
 
-    function handleImgError(img, originalName) {
-      if (!img.dataset.triedAlt) {
-        img.dataset.triedAlt = '1';
-        img.src = altFilename(originalName);
-        return;
-      }
-      const box = img.parentElement;
-      img.remove();
-      box.innerHTML = `<div class="missing-file">Upload to root:<br><strong>${originalName}</strong></div>`;
-    }
-
-    function createCardHTML(item) {
-      return `
-        <article class="card">
-          <div class="photo-box">
-            <img src="${item.img}" alt="${item.title}" loading="lazy" onerror="handleImgError(this, '${item.img}')" />
-          </div>
-          <h3>${item.title}</h3>
-          <p class="card-caption">${item.caption || ''}</p>
-          <a href="#donate">Support this cause &rarr;</a>
-        </article>
-      `;
-    }
-
-    function renderSections() {
-      ['women', 'medical', 'military', 'children'].forEach((key) => {
-        const el = document.getElementById(`grid-${key}`);
-        if (el) el.innerHTML = CARDS[key].map(createCardHTML).join('');
-      });
-      filterAnimals('all');
-    }
-
-    function filterAnimals(category, btn) {
-      if (btn) {
-        document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
-        btn.classList.add('active');
-      }
-      const list = category === 'all' ? CARDS.animals : CARDS.animals.filter((item) => item.category === category);
-      const el = document.getElementById('grid-animals');
-      if (el) el.innerHTML = list.map(createCardHTML).join('');
-    }
-
-    function copyText(id, btn) {
-      const text = document.getElementById(id).textContent.trim();
-      navigator.clipboard.writeText(text).then(() => {
-        const original = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => (btn.textContent = original), 1600);
-      });
-    }
-
-    function buildGiftCardMessage() {
-      const type = document.getElementById('gc-type').value;
-      const amount = document.getElementById('gc-amount').value.trim();
-      const code = document.getElementById('gc-code').value.trim();
-      const donor = document.getElementById('gc-donor').value.trim();
-      const note = document.getElementById('gc-note').value.trim();
-      return [
-        'WealthFinder Global Sanctuary - Gift Card Donation',
-        `Type: ${type}`,
-        `Amount: ${amount}`,
-        `Code: ${code}`,
-        donor ? `Donor: ${donor}` : null,
-        note ? `Note: ${note}` : null
-      ].filter(Boolean).join('\n');
-    }
-
-    function submitGiftCard(e) {
-      e.preventDefault();
-      const type = document.getElementById('gc-type').value;
-      const amount = document.getElementById('gc-amount').value.trim();
-      const body = encodeURIComponent(buildGiftCardMessage());
-      const subject = encodeURIComponent(`${type} Gift Card Donation (${amount})`);
-      window.location.href = `mailto:Wwealthfinderglobal@gmail.com?subject=${subject}&body=${body}`;
-      document.getElementById('gc-status').textContent =
-        'Opening your email app addressed to Wwealthfinderglobal@gmail.com. If it does not open, tap Copy Summary and paste into Gmail.';
-    }
-
-    function copyGiftCardSummary(btn) {
-      const summary = buildGiftCardMessage();
-      navigator.clipboard.writeText(summary).then(() => {
-        const original = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => (btn.textContent = original), 1600);
-      });
-    }
-
-    function getTeamPin() {
-      return localStorage.getItem('wfgs_team_pin') || '2026';
-    }
-
-    function toggleTeamMode() {
-      const pin = prompt('Enter Team Mode PIN:');
-      if (pin === null) return;
-      const panel = document.getElementById('team-panel');
-      const status = document.getElementById('team-status');
-      if (pin.trim() === getTeamPin()) {
-        panel.classList.add('open');
-        const total = Object.values(CARDS).reduce((sum, arr) => sum + arr.length, 0);
-        status.textContent = `Unlocked. ${total} cards configured.`;
-        panel.scrollIntoView({ behavior: 'smooth' });
-      } else {
-        alert('Incorrect PIN.');
+    function getCustomProofs() {
+      try {
+        return JSON.parse(localStorage.getItem('wfgs_custom_proofs') || '{}');
+      } catch {
+        return {};
       }
     }
+
+    function getMergedCards() {
+      const custom = getCustomProofs();
+      const merged = {};
+      Object.keys(BASE_CARDS).forEach((key) => {
+        const 
